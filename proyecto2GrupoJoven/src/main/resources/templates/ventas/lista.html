@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ventas | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap">
+
+    <!-- Encabezado del apartado de recaudación y acceso al registro de ventas. -->
+    <div class="heading">
+        <div>
+            <p class="eyebrow">RECAUDACIÓN</p>
+            <h1>Ventas</h1>
+            <p>Operaciones registradas por turno.</p>
+        </div>
+
+        <a class="btn" th:href="@{/ventas/nueva}">+ Registrar venta</a>
+    </div>
+
+    <!-- Tabla donde muestro las ventas almacenadas. -->
+    <div class="tablebox">
+        <table>
+            <thead>
+            <tr>
+                <th>Venta</th>
+                <th>Fecha</th>
+                <th>Evento / turno</th>
+                <th>Detalle</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <!-- Recorro las ventas. iterStat me permite numerarlas en el listado. -->
+            <tr th:each="v, iterStat : ${ventas}">
+
+                <!-- Muestro un número consecutivo para identificar visualmente la venta. -->
+                <td th:text="|#${iterStat.index + 1}|"></td>
+
+                <!-- Formateo la fecha y la hora de registro de la venta. -->
+                <td th:text="${#temporals.format(v.fecha,'dd-MM-yyyy HH:mm')}"></td>
+
+                <!-- Muestro el evento y el número de turno al que pertenece. -->
+                <td th:text="${v.turno.evento.titulo}+' · Turno '+${v.turno.numero_turno}"></td>
+
+                <!-- Recorro los detalles para mostrar los productos y sus cantidades. -->
+                <td>
+                    <span th:each="d : ${v.detalles}"
+                          th:text="${d.producto.nombre}+' × '+${d.cantidad}+' '">
+                    </span>
+                </td>
+
+                <!-- Sumo los importes de los detalles para obtener el total de la venta.
+                     Después formateo el resultado con dos decimales. -->
+                <td th:text="${#numbers.formatDecimal(#aggregates.sum(v.detalles.![importe]),1,2)+' €'}"></td>
+
+                <!-- Permito eliminar una venta mediante una petición POST. -->
+                <td>
+                    <form th:action="@{/ventas/{id}/eliminar(id=${v.id_venta})}" method="post">
+                        <button class="link danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Mensaje que aparece cuando todavía no hay ventas registradas. -->
+            <tr th:if="${#lists.isEmpty(ventas)}">
+                <td colspan="6">Todavía no hay ventas.</td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evento | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<!-- Incluyo la cabecera común. -->
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap narrow">
+
+    <p class="eyebrow">EVENTOS</p>
+
+    <!-- Cambio el título dependiendo de si estoy creando o editando un evento. -->
+    <h1 th:text="${modo == 'nuevo' ? 'Crear evento' : 'Editar evento'}"></h1>
+
+    <!-- Vinculo el formulario con el DTO EventoFormulario.
+         La dirección de envío también cambia según el modo. -->
+    <form class="panel form" th:object="${formulario}"
+          th:action="${modo == 'nuevo'} ? @{/eventos} : @{/eventos/{id}(id=${id})}" method="post">
+
+        <!-- Campo para introducir el título del evento. -->
+        <label>Título
+            <input th:field="*{titulo}">
+
+            <!-- Muestro el error de validación si el título no es correcto. -->
+            <small class="error" th:errors="*{titulo}"></small>
+        </label>
+
+        <div class="cols">
+
+            <!-- Fecha en la que se realizará el evento. -->
+            <label>Fecha
+                <input type="date" th:field="*{fecha}">
+                <small class="error" th:errors="*{fecha}"></small>
+            </label>
+
+            <!-- Hora de comienzo del evento. -->
+            <label>Hora de inicio
+                <input type="time" th:field="*{hora}">
+                <small class="error" th:errors="*{hora}"></small>
+            </label>
+        </div>
+
+        <!-- Lugar donde se va a desarrollar la actividad. -->
+        <label>Lugar
+            <input th:field="*{lugar}">
+            <small class="error" th:errors="*{lugar}"></small>
+        </label>
+
+        <!-- Descripción adicional del evento. -->
+        <label>Descripción
+            <textarea th:field="*{descripcion}" rows="4"></textarea>
+            <small class="error" th:errors="*{descripcion}"></small>
+        </label>
+
+        <!-- Estos dos campos solamente aparecen al crear un evento nuevo,
+             porque en ese momento se decide cuántos turnos se generan. -->
+        <div th:if="${modo == 'nuevo'}" class="cols">
+
+            <label>Número de turnos
+                <input type="number" th:field="*{numeroTurnos}" min="0" max="15">
+                <small class="error" th:errors="*{numeroTurnos}"></small>
+            </label>
+
+            <label>Duración de cada turno (minutos)
+                <input type="number" th:field="*{duracionTurno}" min="15" max="840">
+                <small class="error" th:errors="*{duracionTurno}"></small>
+            </label>
+        </div>
+
+        <!-- Cuando estoy editando, muestro la información de los turnos actuales.
+             Los campos ocultos permiten conservar el número de turnos y la duración
+             al enviar el formulario. -->
+        <div th:if="${modo == 'editar'}" class="notice">
+
+            <input type="hidden" th:field="*{numeroTurnos}">
+            <input type="hidden" th:field="*{duracionTurno}">
+
+            <p>Este evento ya tiene <strong th:text="*{numeroTurnos}"></strong> turnos.</p>
+
+            <p>Duración configurada:
+                <strong th:text="*{duracionTurno} + ' minutos'"></strong>.
+            </p>
+
+            <p>Al guardar, se conserva el número y el estado de los turnos, y se actualizan sus horarios y duración.</p>
+        </div>
+
+        <!-- Botones para cancelar la operación o guardar los datos. -->
+        <div class="form-actions">
+            <a class="btn secondary" th:href="@{/eventos}">Cancelar</a>
+            <button class="btn" type="submit">Guardar</button>
+        </div>
+
+    </form>
+</main>
+
+<!-- Incluyo el pie de página común. -->
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

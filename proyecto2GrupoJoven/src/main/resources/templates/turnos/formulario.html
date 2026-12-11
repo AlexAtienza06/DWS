@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turno | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap narrow">
+
+    <p class="eyebrow">ORGANIZACIÓN</p>
+
+    <!-- El título depende de si estamos añadiendo o editando un turno. -->
+    <h1 th:text="${modo == 'nuevo' ? 'Añadir turno' : 'Editar turno'}"></h1>
+
+    <form class="panel form" th:object="${formulario}"
+          th:action="${modo == 'nuevo'} ? @{/turnos} : @{/turnos/{id}(id=${id})}" method="post">
+
+        <!-- En un turno nuevo permito seleccionar el evento al que pertenece. -->
+        <label th:if="${modo == 'nuevo'}">Evento
+
+            <select th:field="*{id_evento}">
+                <option value="">Selecciona un evento</option>
+
+                <!-- Cargo los eventos disponibles en el desplegable. -->
+                <option th:each="e : ${eventos}" th:value="${e.id_evento}"
+                        th:text="${e.titulo + ' · ' + #temporals.format(e.fecha, 'dd-MM-yyyy')}"></option>
+            </select>
+
+            <small class="error" th:errors="*{id_evento}"></small>
+
+            <small class="muted">
+                El turno se añadirá al final de la sucesión. Su número, hora y duración se asignan automáticamente.
+            </small>
+        </label>
+
+        <!-- Cuando estoy editando, muestro la información del turno.
+             Estos datos se conservan mediante campos ocultos porque
+             su número y horario se calculan automáticamente. -->
+        <div th:if="${modo == 'editar'}" class="notice">
+
+            <input type="hidden" th:field="*{id_evento}">
+            <input type="hidden" th:field="*{numero_turno}">
+            <input type="hidden" th:field="*{hora_inicio}">
+            <input type="hidden" th:field="*{duracion}">
+
+            <p><strong>Evento:</strong> <span th:text="${turno.evento.titulo}"></span></p>
+
+            <p>
+                <strong>Fecha:</strong>
+                <span th:text="${#temporals.format(turno.evento.fecha, 'dd-MM-yyyy')}"></span>
+            </p>
+
+            <p><strong>Turno:</strong> <span th:text="*{numero_turno}"></span></p>
+
+            <p>
+                <strong>Hora:</strong>
+                <span th:text="${#temporals.format(turno.hora_inicio, 'HH:mm')}"></span>
+            </p>
+
+            <p><strong>Duración:</strong> <span th:text="*{duracion} + ' minutos'"></span></p>
+
+            <p>El orden y el horario son automáticos. Aquí puedes modificar las plazas y el estado.</p>
+        </div>
+
+        <!-- Al crear el turno envío también los valores iniciales
+             de plazas y estado mediante campos ocultos. -->
+        <div th:if="${modo == 'nuevo'}">
+            <input type="hidden" th:field="*{plazas}">
+            <input type="hidden" th:field="*{estadoTurno}">
+        </div>
+
+        <!-- Estos campos solamente se pueden modificar en la edición. -->
+        <div th:if="${modo == 'editar'}">
+
+            <label>Plazas disponibles
+                <input type="number" th:field="*{plazas}" min="0" max="12">
+                <small class="error" th:errors="*{plazas}"></small>
+            </label>
+
+            <label>Estado
+                <select th:field="*{estadoTurno}">
+                    <option th:each="s : ${estados}" th:value="${s}"
+                            th:text="${#strings.replace(s.name(), '_', ' ')}"></option>
+                </select>
+                <small class="error" th:errors="*{estadoTurno}"></small>
+            </label>
+        </div>
+
+        <!-- Botones para cancelar o guardar los cambios. -->
+        <div class="form-actions">
+            <a class="btn secondary" th:href="@{/turnos}">Cancelar</a>
+            <button class="btn" type="submit">Guardar</button>
+        </div>
+
+    </form>
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

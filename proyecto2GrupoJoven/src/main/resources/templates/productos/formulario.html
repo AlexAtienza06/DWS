@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Producto | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+
+<!-- Incluyo la cabecera común. -->
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap narrow">
+
+    <p class="eyebrow">CATÁLOGO</p>
+
+    <!-- El título cambia según estemos creando o modificando un producto. -->
+    <h1 th:text="${modo == 'nuevo' ? 'Crear producto' : 'Editar producto'}"></h1>
+
+    <!-- Enlazo los campos con el DTO y cambio la ruta de envío
+         dependiendo de si es un alta o una edición. -->
+    <form class="panel form"
+          th:object="${formulario}"
+          th:action="${modo == 'nuevo'} ? @{/productos} : @{/productos/{id}(id=${id})}"
+          method="post">
+
+        <label>
+            Nombre
+            <input th:field="*{nombre}">
+            <small class="error" th:errors="*{nombre}"></small>
+        </label>
+
+        <label>
+            Descripción
+            <textarea th:field="*{descripcion}" rows="3"></textarea>
+            <small class="error" th:errors="*{descripcion}"></small>
+        </label>
+
+        <div class="cols">
+
+            <!-- Campo numérico para introducir el precio con dos decimales. -->
+            <label>
+                Precio (€)
+                <input type="number" step="0.01" min="0"
+                       th:field="*{precio}">
+                <small class="error" th:errors="*{precio}"></small>
+            </label>
+
+            <!-- Desplegable que se rellena con los estados del enumerado. -->
+            <label>
+                Estado
+                <select th:field="*{estado}">
+
+                    <option value="">Selecciona un estado</option>
+
+                    <!-- Recorro los estados y sustituyo los guiones bajos
+                         por espacios para que se lean mejor. -->
+                    <option th:each="estado : ${estados}"
+                            th:value="${estado}"
+                            th:text="${#strings.replace(estado.name(), '_', ' ')}">
+                    </option>
+
+                </select>
+
+                <small class="error" th:errors="*{estado}"></small>
+            </label>
+
+        </div>
+
+        <!-- Acciones del formulario. -->
+        <div class="form-actions">
+
+            <a class="btn secondary" th:href="@{/productos}">
+                Cancelar
+            </a>
+
+            <button class="btn">Guardar</button>
+
+        </div>
+
+    </form>
+
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

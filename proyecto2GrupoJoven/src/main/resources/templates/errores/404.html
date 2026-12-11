@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>No encontrado</title>
+
+    <!-- Cargo la hoja de estilos común del proyecto. -->
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<!-- Página que muestro cuando se intenta acceder a un registro que no existe. -->
+<main class="wrap narrow errorpage">
+
+    <p class="eyebrow">ERROR 404</p>
+
+    <h1>Registro no encontrado</h1>
+
+    <!-- Muestro el mensaje que ha enviado el manejador global de excepciones. -->
+    <p th:text="${mensaje}"></p>
+
+    <!-- Permito volver al apartado principal de la aplicación. -->
+    <a class="btn" th:href="@{/eventos}">Volver al inicio</a>
+
+</main>
+</body>
+</html>

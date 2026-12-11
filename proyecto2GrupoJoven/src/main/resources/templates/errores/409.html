@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Conflicto</title>
+
+    <!-- Utilizo los mismos estilos que en el resto de páginas. -->
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<!-- Esta pantalla aparece cuando una operación entra en conflicto
+     con alguna relación o restricción de la base de datos. -->
+<main class="wrap narrow errorpage">
+
+    <p class="eyebrow">ERROR 409</p>
+
+    <h1>No se puede eliminar</h1>
+
+    <!-- Recibo y muestro el mensaje concreto de la excepción. -->
+    <p th:text="${mensaje}"></p>
+
+    <!-- Explico al usuario qué tipo de relaciones debería comprobar. -->
+    <p>Comprueba si existen turnos, ventas o detalles relacionados antes de eliminar el registro.</p>
+
+    <!-- Enlace para regresar a la aplicación. -->
+    <a class="btn" th:href="@{/eventos}">Volver al inicio</a>
+
+</main>
+</body>
+</html>

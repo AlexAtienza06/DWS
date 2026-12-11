@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Eventos | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<!-- Cargo la cabecera compartida por todas las secciones. -->
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap">
+
+    <!-- Encabezado del apartado y acceso al formulario de creación. -->
+    <div class="heading">
+        <div>
+            <p class="eyebrow">ORGANIZACIÓN</p>
+            <h1>Eventos</h1>
+            <p>Actividades, convivencias y jornadas del Grupo Joven.</p>
+        </div>
+
+        <a class="btn" th:href="@{/eventos/nuevo}">+ Nuevo evento</a>
+    </div>
+
+    <!-- Buscador que envía el texto mediante GET al controlador. -->
+    <form class="filters" method="get">
+        <input name="q" th:value="${q}" placeholder="Buscar por título o lugar">
+        <button class="btn secondary">Buscar</button>
+    </form>
+
+    <!-- Tabla donde muestro los eventos recuperados desde el servicio. -->
+    <div class="tablebox">
+        <table>
+            <thead>
+            <tr>
+
+                <!-- Cada encabezado permite ordenar los resultados por esa columna. -->
+                <th>
+                    <a th:href="@{/eventos(q=${q},page=0,size=${pagina.size},sort='titulo,asc')}">Título</a>
+                </th>
+
+                <th>
+                    <a th:href="@{/eventos(q=${q},page=0,size=${pagina.size},sort='fecha,asc')}">Fecha</a>
+                </th>
+
+                <th>
+                    <a th:href="@{/eventos(q=${q},page=0,size=${pagina.size},sort='hora,asc')}">Hora</a>
+                </th>
+
+                <th>
+                    <a th:href="@{/eventos(q=${q},page=0,size=${pagina.size},sort='lugar,asc')}">Lugar</a>
+                </th>
+
+                <th>Turnos</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <!-- Recorro los eventos de la página actual y muestro sus datos. -->
+            <tr th:each="e : ${pagina.content}">
+                <td th:text="${e.titulo}"></td>
+
+                <!-- Formateo la fecha para mostrarla como día-mes-año. -->
+                <td th:text="${#temporals.format(e.fecha,'dd-MM-yyyy')}"></td>
+
+                <td th:text="${e.hora}"></td>
+                <td th:text="${e.lugar}"></td>
+                <td th:text="${e.numeroTurnos}"></td>
+
+                <td class="actions">
+
+                    <!-- Enlace para modificar el evento seleccionado. -->
+                    <a th:href="@{/eventos/{id}/editar(id=${e.id})}">Editar</a>
+
+                    <!-- Formulario para eliminarlo mediante una petición POST. -->
+                    <form th:action="@{/eventos/{id}/eliminar(id=${e.id})}" method="post">
+                        <button class="link danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Si no hay resultados, muestro un mensaje diferente
+                 dependiendo de si se ha realizado una búsqueda. -->
+            <tr th:if="${pagina.empty}">
+                <td colspan="6" class="empty-state"
+                    th:text="${q != null and !q.isBlank() ? 'No se ha encontrado ningún evento con ese nombre o lugar.' : 'Todavía no hay eventos registrados.'}"></td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Navegación entre páginas. Solo aparece cuando hay más de una. -->
+    <div class="pagination" th:if="${pagina.totalPages > 1}">
+
+        <!-- Enlace para ir a la página anterior. -->
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{/eventos(page=${pagina.number-1},size=${pagina.size},q=${q},sort=${sort})}">
+            ← Anterior
+        </a>
+
+        <!-- Indico al usuario en qué página se encuentra. -->
+        <span th:text="'Página '+${pagina.number+1}+' de '+${pagina.totalPages}"></span>
+
+        <!-- Enlace para avanzar a la página siguiente. -->
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{/eventos(page=${pagina.number+1},size=${pagina.size},q=${q},sort=${sort})}">
+            Siguiente →
+        </a>
+    </div>
+
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

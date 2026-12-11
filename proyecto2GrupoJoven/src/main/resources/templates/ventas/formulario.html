@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva venta | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap narrow">
+
+    <!-- Encabezado del formulario de registro de ventas. -->
+    <div class="heading">
+        <div>
+            <p class="eyebrow">RECAUDACIÓN</p>
+            <h1>Registrar venta</h1>
+            <p>Selecciona el evento, el turno y el producto de la operación.</p>
+        </div>
+    </div>
+
+    <!-- Formulario vinculado al DTO VentaFormulario. -->
+    <form class="panel form sale-form"
+          th:action="@{/ventas}"
+          th:object="${formulario}"
+          method="post">
+
+        <!-- Primero selecciono el evento en el que se realiza la venta. -->
+        <label>Evento
+            <select th:field="*{id_evento}" id="evento">
+                <option value="">Selecciona un evento</option>
+
+                <!-- Cargo los eventos y muestro también su fecha. -->
+                <option th:each="e : ${eventos}"
+                        th:value="${e.id_evento}"
+                        th:text="${e.titulo + ' · ' + #temporals.format(e.fecha, 'dd-MM-yyyy')}">
+                </option>
+            </select>
+
+            <small class="error" th:errors="*{id_evento}"></small>
+        </label>
+
+        <!-- El desplegable de turnos se rellena dinámicamente
+             dependiendo del evento que se haya seleccionado. -->
+        <label>Turno
+            <select th:field="*{id_turno}" id="turno" disabled>
+                <option value="">Primero selecciona un evento</option>
+            </select>
+
+            <small class="error" th:errors="*{id_turno}"></small>
+        </label>
+
+        <!-- Muestro los productos que están disponibles para la venta.
+             Los productos con otro estado no aparecen en este desplegable. -->
+        <label>Producto
+            <select th:field="*{id_producto}">
+                <option value="">Selecciona un producto</option>
+
+                <option th:each="p : ${productos}"
+                        th:if="${p.estado.name() == 'DISPONIBLE'}"
+                        th:value="${p.id_producto}"
+                        th:text="${p.nombre + ' · ' + p.precio + ' €'}">
+                </option>
+            </select>
+
+            <small class="error" th:errors="*{id_producto}"></small>
+
+            <!-- Aviso cuando todavía no existen productos registrados. -->
+            <small class="muted" th:if="${#lists.isEmpty(productos)}">
+                No hay productos registrados.
+            </small>
+        </label>
+
+        <!-- Campo para indicar cuántas unidades se han vendido. -->
+        <label>Cantidad
+            <input type="number" th:field="*{cantidad}" min="1" max="100">
+            <small class="error" th:errors="*{cantidad}"></small>
+        </label>
+
+        <!-- Botones para cancelar o registrar la venta. -->
+        <div class="form-actions">
+            <a class="btn secondary" th:href="@{/ventas}">Cancelar</a>
+            <button class="btn" type="submit">Registrar venta</button>
+        </div>
+
+    </form>
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+<!-- JavaScript encargado de cargar los turnos según el evento seleccionado. -->
+<script th:inline="javascript">
+
+    // Obtengo los dos desplegables que necesito controlar.
+    const selectorEvento = document.getElementById('evento');
+    const selectorTurno = document.getElementById('turno');
+
+    // Recupero el turno que estaba seleccionado anteriormente.
+    // Esto permite mantener la selección si el formulario vuelve a cargarse.
+    const turnoSeleccionado = /*[[${formulario.id_turno}]]*/ null;
+
+    // Función asíncrona que solicita al servidor los turnos de un evento.
+    async function cargarTurnos(idEvento, turnoId = null) {
+
+        // Limpio las opciones anteriores y desactivo el desplegable.
+        selectorTurno.innerHTML = '';
+        selectorTurno.disabled = true;
+
+        // Si todavía no hay evento seleccionado, muestro un mensaje.
+        if (!idEvento) {
+            selectorTurno.add(new Option('Primero selecciona un evento', ''));
+            return;
+        }
+
+        // Muestro un aviso mientras espero la respuesta del servidor.
+        selectorTurno.add(new Option('Cargando turnos...', ''));
+
+        try {
+
+            // Realizo una petición al controlador para obtener los turnos
+            // del evento seleccionado, enviando su identificador.
+            const respuesta = await fetch(
+                /*[[@{/ventas/turnos}]]*/ '/ventas/turnos'
+                + '?idEvento=' + encodeURIComponent(idEvento)
+            );
+
+            // Si la respuesta no es correcta, lanzo un error.
+            if (!respuesta.ok) {
+                throw new Error('No se pudieron cargar los turnos.');
+            }
+
+            // Convierto la respuesta JSON en un array de turnos.
+            const turnos = await respuesta.json();
+
+            // Elimino el mensaje de carga antes de añadir las opciones.
+            selectorTurno.innerHTML = '';
+
+            // Si el evento no tiene turnos, informo al usuario.
+            if (turnos.length === 0) {
+                selectorTurno.add(
+                    new Option('Este evento no tiene turnos', '')
+                );
+                return;
+            }
+
+            // Añado la opción inicial del desplegable.
+            selectorTurno.add(
+                new Option('Selecciona un turno', '')
+            );
+
+            // Recorro los turnos recibidos y creo una opción por cada uno.
+            turnos.forEach(turno => {
+
+                const opcion = new Option(
+                    `Turno ${turno.numero} (${turno.hora})`,
+                    turno.id
+                );
+
+                // Si coincide con el turno que estaba seleccionado,
+                // lo marco para conservar la selección anterior.
+                if (String(turno.id) === String(turnoId)) {
+                    opcion.selected = true;
+                }
+
+                selectorTurno.add(opcion);
+            });
+
+            // Cuando ya están cargadas las opciones, activo el desplegable.
+            selectorTurno.disabled = false;
+
+        } catch (error) {
+
+            // Si ocurre algún problema durante la petición,
+            // muestro un mensaje de error en el desplegable.
+            selectorTurno.innerHTML = '';
+            selectorTurno.add(
+                new Option('Error al cargar los turnos', '')
+            );
+
+            console.error(error);
+        }
+    }
+
+    // Cuando cambia el evento seleccionado, vuelvo a cargar sus turnos.
+    selectorEvento.addEventListener('change', function () {
+        cargarTurnos(this.value);
+    });
+
+    // Si el formulario ya tiene un evento seleccionado al cargarse,
+    // recupero también sus turnos y el turno que estaba seleccionado.
+    if (selectorEvento.value) {
+        cargarTurnos(selectorEvento.value, turnoSeleccionado);
+    }
+
+</script>
+
+</body>
+</html>

@@ -26,9 +26,11 @@
 		<tag/>
 		<url/>
 	</scm>
+	<!-- Versión de Java que utiliza el proyecto. -->
 	<properties>
-		<java.version>17</java.version>
+		<java.version>23</java.version>
 	</properties>
+	<!-- Dependencias que necesito para Spring, la base de datos, las vistas y las validaciones. -->
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -46,10 +48,9 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
-
 		<dependency>
-			<groupId>org.mariadb.jdbc</groupId>
-			<artifactId>mariadb-java-client</artifactId>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
 			<scope>runtime</scope>
 		</dependency>
 		<dependency>
@@ -79,6 +80,7 @@
 		</dependency>
 	</dependencies>
 
+	<!-- Configuración de compilación y ejecución con Maven. -->
 	<build>
 		<plugins>
 			<plugin>

@@ -1,0 +1,6 @@
+<!-- Plantilla de fragments.html. Aquí se muestra la información y se conectan los formularios con el controlador. -->
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org"><body>
+<!-- Navegación principal entre las distintas partes de la aplicación. -->
+<header th:fragment="cabecera" class="top"><div class="wrap nav"><a class="brand" th:href="@{/eventos}">GRUPO JOVEN <small>Gestión</small></a><nav><a th:href="@{/eventos}">Eventos</a><a th:href="@{/turnos}">Turnos</a><a th:href="@{/productos}">Productos</a><a th:href="@{/ventas}">Ventas</a></nav></div></header>
+<footer th:fragment="pie" class="footer"><div class="wrap">Proyecto2GrupoJoven · Gestión interna del Grupo Joven</div></footer>
+</body></html>

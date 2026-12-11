@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turnos | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap">
+
+    <!-- Encabezado del apartado con acceso para añadir nuevos turnos. -->
+    <div class="heading">
+        <div>
+            <p class="eyebrow">ORGANIZACIÓN</p>
+            <h1>Turnos</h1>
+            <p>Consulta los turnos por evento, fecha y horario.</p>
+        </div>
+        <a class="btn" th:href="@{/turnos/nuevo}">+ Añadir turno</a>
+    </div>
+
+    <!-- Formulario de búsqueda. Permite combinar texto y evento seleccionado. -->
+    <form class="panel form filter-panel"
+          th:action="@{/turnos}"
+          method="get">
+
+        <label>
+            Buscar
+            <input type="text"
+                   name="q"
+                   placeholder="Nombre del evento o lugar..."
+                   th:value="${q}">
+        </label>
+
+        <!-- Desplegable con todos los eventos disponibles.
+             Mantengo seleccionado el evento que se estaba utilizando como filtro. -->
+        <label>
+            Evento
+            <select name="eventoId">
+                <option value="">Todos los eventos</option>
+                <option th:each="e : ${eventos}"
+                        th:value="${e.id_evento}"
+                        th:selected="${eventoSeleccionado != null and eventoSeleccionado == e.id_evento}"
+                        th:text="${e.titulo + ' · ' + #temporals.format(e.fecha, 'dd-MM-yyyy')}">
+                </option>
+            </select>
+        </label>
+
+        <div class="form-actions">
+            <button class="btn" type="submit">Buscar</button>
+            <a class="btn secondary" th:href="@{/turnos}">Ver todos</a>
+        </div>
+    </form>
+
+    <!-- Tabla donde muestro los turnos que cumplen los filtros. -->
+    <div class="tablebox">
+        <table>
+            <thead>
+            <tr>
+
+                <!-- Los encabezados permiten ordenar los resultados por cada campo.
+                     También conservo los filtros al cambiar la ordenación. -->
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='evento.titulo,asc')}">Evento</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='evento.fecha,asc')}">Fecha</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='numero_turno,asc')}">Turno</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='hora_inicio,asc')}">Hora</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='duracion,asc')}">Duración</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='plazas,asc')}">Plazas</a>
+                </th>
+                <th>
+                    <a th:href="@{/turnos(q=${q},eventoId=${eventoSeleccionado},page=0,size=${pagina.size},sort='estadoTurno,asc')}">Estado</a>
+                </th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <!-- Recorro los turnos y muestro también los datos de su evento asociado. -->
+            <tr th:each="t : ${turnos}">
+                <td th:text="${t.evento.titulo}"></td>
+
+                <!-- Formateo la fecha para mostrarla de forma más legible. -->
+                <td th:text="${#temporals.format(t.evento.fecha, 'dd-MM-yyyy')}"></td>
+
+                <td th:text="${t.numero_turno}"></td>
+
+                <!-- Muestro la hora sin segundos. -->
+                <td th:text="${#temporals.format(t.hora_inicio, 'HH:mm')}"></td>
+
+                <td th:text="${t.duracion} + ' min'"></td>
+                <td th:text="${t.plazas}"></td>
+
+                <!-- Muestro el estado actual del turno. -->
+                <td>
+                    <span class="tag" th:text="${t.estadoTurno}"></span>
+                </td>
+
+                <td class="actions">
+
+                    <!-- Acceso a la edición del turno seleccionado. -->
+                    <a th:href="@{/turnos/{id}/editar(id=${t.id_turno})}">
+                        Editar
+                    </a>
+
+                    <!-- Permito finalizar directamente un turno desde el listado.
+                         El botón solamente aparece si todavía no está finalizado. -->
+                    <form th:action="@{/turnos/{id}/estado(id=${t.id_turno})}"
+                          method="post">
+
+                        <input type="hidden" name="estado" value="FINALIZADO">
+
+                        <!-- Conservo el filtro del evento al volver al listado. -->
+                        <input type="hidden" name="eventoId"
+                               th:value="${eventoSeleccionado}">
+
+                        <button class="link"
+                                type="submit"
+                                th:if="${t.estadoTurno.name() != 'FINALIZADO'}">
+                            Finalizar
+                        </button>
+                    </form>
+
+                    <!-- Formulario para eliminar el turno mediante POST. -->
+                    <form th:action="@{/turnos/{id}/eliminar(id=${t.id_turno})}"
+                          method="post">
+
+                        <input type="hidden" name="eventoId"
+                               th:value="${eventoSeleccionado}">
+
+                        <button class="link danger" type="submit">
+                            Eliminar
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Mensaje cuando no hay ningún turno que coincida con los filtros. -->
+            <tr th:if="${#lists.isEmpty(turnos)}">
+                <td colspan="8">
+                    No hay turnos para los criterios seleccionados.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Muestro cuántos turnos aparecen en la página y el total encontrado. -->
+    <div th:if="${pagina.totalElements > 0}">
+        <p>
+            Mostrando
+            <strong th:text="${pagina.numberOfElements}"></strong>
+            de
+            <strong th:text="${pagina.totalElements}"></strong>
+            turnos.
+        </p>
+    </div>
+
+    <!-- Controles de navegación para moverme entre las páginas de resultados. -->
+    <div class="form-actions" th:if="${pagina.totalPages > 1}">
+
+        <!-- Acceso a la página anterior. -->
+        <a class="btn secondary"
+           th:if="${pagina.hasPrevious()}"
+           th:href="@{/turnos(q=${q}, eventoId=${eventoSeleccionado}, page=${pagina.number - 1}, size=${pagina.size}, sort=${sort})}">
+            Anterior
+        </a>
+
+        <!-- Genero los números de todas las páginas disponibles. -->
+        <span th:each="numero : ${#numbers.sequence(0, pagina.totalPages - 1)}">
+
+            <!-- Destaco la página en la que se encuentra actualmente el usuario. -->
+            <a class="btn"
+               th:if="${numero == pagina.number}"
+               th:text="${numero + 1}">
+            </a>
+
+            <!-- Para las demás páginas creo enlaces que conservan los filtros. -->
+            <a class="btn secondary"
+               th:unless="${numero == pagina.number}"
+               th:href="@{/turnos(q=${q}, eventoId=${eventoSeleccionado}, page=${numero}, size=${pagina.size}, sort=${sort})}"
+               th:text="${numero + 1}">
+            </a>
+
+        </span>
+
+        <!-- Acceso a la página siguiente. -->
+        <a class="btn secondary"
+           th:if="${pagina.hasNext()}"
+           th:href="@{/turnos(q=${q}, eventoId=${eventoSeleccionado}, page=${pagina.number + 1}, size=${pagina.size}, sort=${sort})}">
+            Siguiente
+        </a>
+
+    </div>
+
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos | Grupo Joven</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments :: cabecera}"></div>
+
+<main class="wrap">
+
+    <!-- Encabezado del catálogo con el acceso para crear productos. -->
+    <div class="heading">
+        <div>
+            <p class="eyebrow">CATÁLOGO</p>
+            <h1>Productos</h1>
+            <p>Artículos y recuerdos del Grupo Joven.</p>
+        </div>
+        <a class="btn" th:href="@{/productos/nuevo}">+ Nuevo producto</a>
+    </div>
+
+    <!-- Buscador de productos por nombre y botón para limpiar el filtro. -->
+    <form class="filters" method="get" th:action="@{/productos}">
+        <input name="q" th:value="${q}" placeholder="Buscar producto por nombre">
+        <button class="btn secondary" type="submit">Buscar</button>
+        <a class="btn secondary" th:href="@{/productos}">Limpiar</a>
+    </form>
+
+    <!-- Tabla con los productos de la página actual. -->
+    <div class="tablebox">
+        <table>
+            <thead>
+            <tr>
+
+                <!-- Permito ordenar por nombre, precio o estado. -->
+                <th><a th:href="@{/productos(q=${q},page=0,size=${pagina.size},sort='nombre,asc')}">Producto</a></th>
+                <th><a th:href="@{/productos(q=${q},page=0,size=${pagina.size},sort='precio,asc')}">Precio</a></th>
+                <th><a th:href="@{/productos(q=${q},page=0,size=${pagina.size},sort='estado,asc')}">Estado</a></th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <!-- Recorro todos los productos recuperados por el controlador. -->
+            <tr th:each="p : ${pagina.content}">
+
+                <!-- Muestro el nombre y la descripción del producto. -->
+                <td>
+                    <strong th:text="${p.nombre}"></strong>
+                    <small class="muted" th:text="${p.descripcion}"></small>
+                </td>
+
+                <!-- Formateo el precio para mostrar siempre dos decimales. -->
+                <td th:text="${#numbers.formatDecimal(p.precio,1,2)+' €'}"></td>
+
+                <!-- Muestro el estado del producto sustituyendo los guiones bajos. -->
+                <td>
+                    <span class="tag" th:text="${#strings.replace(p.estado.name(), '_', ' ')}"></span>
+                </td>
+
+                <td class="actions">
+
+                    <!-- Acceso al formulario de edición del producto. -->
+                    <a th:href="@{/productos/{id}/editar(id=${p.id_producto})}">Editar</a>
+
+                    <!-- Permito cambiar el estado directamente desde el listado.
+                         Al seleccionar una opción, el formulario se envía automáticamente. -->
+                    <form class="state-form"
+                          th:action="@{/productos/{id}/estado(id=${p.id_producto})}"
+                          method="post">
+
+                        <select name="estado"
+                                aria-label="Cambiar estado del producto"
+                                onchange="this.form.submit()">
+
+                            <option th:each="estado : ${estados}"
+                                    th:value="${estado}"
+                                    th:selected="${estado == p.estado}"
+                                    th:text="${#strings.replace(estado.name(), '_', ' ')}">
+                            </option>
+                        </select>
+                    </form>
+
+                    <!-- Formulario para eliminar el producto. -->
+                    <form th:action="@{/productos/{id}/eliminar(id=${p.id_producto})}" method="post">
+                        <button class="link danger" type="submit">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+
+            <!-- Mensaje cuando la búsqueda no devuelve productos
+                 o cuando todavía no hay registros. -->
+            <tr th:if="${pagina.empty}">
+                <td colspan="4" class="empty-state"
+                    th:text="${q != null and !q.isBlank() ? 'No se ha encontrado ningún producto con ese nombre.' : 'Todavía no hay productos registrados.'}"></td>
+            </tr>
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Controles para cambiar de página sin perder la búsqueda ni la ordenación. -->
+    <div class="pagination" th:if="${pagina.totalPages > 1}">
+
+        <a th:if="${pagina.hasPrevious()}"
+           th:href="@{/productos(page=${pagina.number-1},size=${pagina.size},q=${q},sort=${sort})}">
+            ← Anterior
+        </a>
+
+        <span th:text="'Página '+${pagina.number+1}+' de '+${pagina.totalPages}"></span>
+
+        <a th:if="${pagina.hasNext()}"
+           th:href="@{/productos(page=${pagina.number+1},size=${pagina.size},q=${q},sort=${sort})}">
+            Siguiente →
+        </a>
+    </div>
+
+</main>
+
+<div th:replace="~{fragments :: pie}"></div>
+
+</body>
+</html>
